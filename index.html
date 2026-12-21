@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admit Card Generator — Final (19 cm × 10.2 cm)</title>
+  <title>Admit Card Generator — 3 per A4 PDF Export (19 cm × 10.2 cm)</title>
+  <!-- jsPDF for direct A4 PDF download (no print dialog) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
@@ -15,7 +17,7 @@
       color: #303840;
     }
     .panel {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto 18px;
       background: #ffffff;
       padding: 18px 22px;
@@ -63,7 +65,7 @@
       color: #303840;
     }
     textarea {
-      height: 118px;
+      height: 124px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       white-space: pre;
       overflow-x: auto;
@@ -90,7 +92,7 @@
     button {
       border: none;
       border-radius: 6px;
-      padding: 9px 15px;
+      padding: 10px 16px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -100,10 +102,17 @@
     button:hover { background: #1d4ed8; }
     button.green { background: #059669; }
     button.green:hover { background: #047857; }
+    button.purple { background: #7c3aed; }
+    button.purple:hover { background: #6d28d9; }
     button.gray { background: #475569; }
     button.gray:hover { background: #334155; }
+    .hint {
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 6px;
+    }
     .nav-bar {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto 10px;
       display: flex;
       justify-content: space-between;
@@ -111,44 +120,54 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .canvas-wrap {
+    .preview-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .preview-wrap {
       display: flex;
       justify-content: center;
       overflow-x: auto;
-      padding-bottom: 28px;
+      padding-bottom: 30px;
     }
-    canvas {
+    canvas.card-preview {
       width: 19cm;
       height: 10.2cm;
       max-width: 100%;
-      background: #ffffff;
+      background: #fff;
       box-shadow: 0 6px 22px rgba(0,0,0,0.16);
     }
-    .hint {
-      font-size: 12px;
-      color: #303840;
-      margin-top: 6px;
+    canvas.a4-preview {
+      width: 210mm;
+      height: 297mm;
+      max-width: 100%;
+      background: #fff;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
     }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <div class="panel">
   <h1>
-    Admit Card Generator (19 cm × 10.2 cm)
+    Admit Card Generator — 3 Cards per A4 PDF
     <span id="baseStatus" class="badge">Upload base image</span>
   </h1>
 
   <div style="margin-bottom: 14px;">
-    <label for="baseUpload">1. Upload Base Admit Card Image (PNG / JPG)</label>
+    <label for="baseUpload">1. Upload Your Blank Admit Card Base Image (PNG / JPG)</label>
     <input type="file" id="baseUpload" accept="image/*" />
-    <div class="hint">Saved in this browser session so your template stays ready while you export.</div>
+    <div class="hint">Stored in your browser so your logo, font, border, and signature stay locked while you generate batches.</div>
   </div>
 
   <div class="grid">
     <div>
       <label for="excelInput">2. Paste Excel Data (Sr. No. | Roll No. | Student Name | Father's Name | Class | Subject [optional])</label>
-      <textarea id="excelInput">19592	109212	ARNAB KANRAR	ARUP KANRAR	Prarambhik-1 (P-I)	</textarea>
+      <textarea id="excelInput">19611	109231	DHRUV KUMAR MISHRA	BASANT KUMAR MISHRA	PRARAMBHIK PART-1 (PP I)	
+40905	111574	CHANAKYA RIDDHIMAN BORO	KARUNA BORO	PRARAMBHIK-3 (P-III)	
+40906	111575	JAIVIK DEV	RAJAN DEV	PRARAMBHIK-3 (P-III)	</textarea>
+      <div class="hint">Every 3 students automatically pack onto 1 A4 page (2 rotated side-by-side at top + 1 horizontal at bottom).</div>
     </div>
 
     <div>
@@ -190,32 +209,51 @@
 
   <div class="controls">
     <button onclick="parseExcel()">Load Data</button>
-    <button class="green" onclick="downloadCurrent()">Download Current PNG</button>
-    <button class="gray" onclick="downloadAll()">Download All PNGs</button>
+    <button class="purple" onclick="downloadA4PDF()">Download A4 PDF (3 Cards / Page)</button>
+    <button class="green" onclick="downloadCurrentPNG()">Download Current PNG</button>
+    <button class="gray" onclick="downloadAllPNGs()">Download All PNGs</button>
   </div>
 </div>
 
 <div class="nav-bar">
-  <span id="counter">Record 1 of 1</span>
+  <div class="preview-tabs">
+    <button class="gray" id="tabCard" onclick="setView('card')">Single Card View</button>
+    <button class="gray" id="tabA4" onclick="setView('a4')">A4 Page View (3 Cards)</button>
+  </div>
+  <span id="counter">Record 1 of 3</span>
   <div>
-    <button class="gray" onclick="prevRecord()">◀ Previous</button>
-    <button class="gray" onclick="nextRecord()">Next ▶</button>
+    <button class="gray" onclick="prevItem()">◀ Previous</button>
+    <button class="gray" onclick="nextItem()">Next ▶</button>
   </div>
 </div>
 
-<div class="canvas-wrap">
-  <canvas id="cardCanvas" width="2244" height="1205"></canvas>
+<div class="preview-wrap">
+  <!-- Single Admit Card canvas: exact 19 cm x 10.2 cm at 300 DPI -->
+  <canvas id="cardCanvas" class="card-preview" width="2244" height="1205"></canvas>
+  <!-- A4 Portrait preview canvas: 210 mm x 297 mm -->
+  <canvas id="a4Canvas" class="a4-preview hidden" width="1240" height="1754"></canvas>
 </div>
 
 <script>
-  const STORAGE_KEY = 'admit_card_manual_base_v1';
+  const STORAGE_KEY = 'admit_card_manual_base_v2';
   const TEXT_COLOR = '#303840';
-  const canvas = document.getElementById('cardCanvas');
-  const ctx = canvas.getContext('2d');
+
+  const cardCanvas = document.getElementById('cardCanvas');
+  const cardCtx = cardCanvas.getContext('2d');
+  const a4Canvas = document.getElementById('a4Canvas');
+  const a4Ctx = a4Canvas.getContext('2d');
+
+  // Physical dimensions in mm
+  const A4_W_MM = 210;
+  const A4_H_MM = 297;
+  const CARD_W_MM = 190;   // 19 cm
+  const CARD_H_MM = 102;   // 10.2 cm
 
   let baseImg = null;
   let records = [];
-  let index = 0;
+  let currentIndex = 0;
+  let currentPage = 0;
+  let viewMode = 'card'; // 'card' | 'a4'
 
   window.addEventListener('DOMContentLoaded', () => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -242,7 +280,7 @@
       const badge = document.getElementById('baseStatus');
       badge.textContent = 'Base Image Ready';
       badge.classList.add('ready');
-      render();
+      renderActiveView();
     };
     img.src = dataUrl;
   }
@@ -268,22 +306,26 @@
 
     if (!records.length) {
       records.push({
-        srNo: '19592',
-        rollNo: '109212',
-        name: 'ARNAB KANRAR',
-        father: 'ARUP KANRAR',
-        className: 'Prarambhik-1 (P-I)',
+        srNo: '19611',
+        rollNo: '109231',
+        name: 'DHRUV KUMAR MISHRA',
+        father: 'BASANT KUMAR MISHRA',
+        className: 'PRARAMBHIK PART-1 (PP I)',
         subject: ''
       });
     }
 
-    index = 0;
-    render();
+    currentIndex = 0;
+    currentPage = 0;
+    renderActiveView();
   }
 
-  function render() {
-    const W = canvas.width;
-    const H = canvas.height;
+  // Draws one admit card onto any given offscreen or preview canvas (2244 x 1205)
+  function drawCardToCanvas(targetCanvas, rec) {
+    const ctx = targetCanvas.getContext('2d');
+    const W = targetCanvas.width;
+    const H = targetCanvas.height;
+
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
@@ -292,13 +334,12 @@
       ctx.fillStyle = TEXT_COLOR;
       ctx.font = 'bold 34px Arial';
       ctx.textAlign = 'center';
-      ctx.fillText('Upload your admit card base image above to preview and export.', W / 2, H / 2);
+      ctx.fillText('Upload your blank admit card image above to start.', W / 2, H / 2);
       return;
     }
 
     ctx.drawImage(baseImg, 0, 0, W, H);
 
-    const rec = records[index];
     const session = document.getElementById('sessionSelect').value.trim();
     const defaultSubject = document.getElementById('defaultSubject').value.trim();
     const centreLine2 = document.getElementById('centreLine2').value.trim();
@@ -306,58 +347,205 @@
     const dx = Number(document.getElementById('offsetX').value) || 0;
     const dy = Number(document.getElementById('offsetY').value) || 0;
 
+    // Uniform font size & exact #303840 colour
     ctx.font = `${fontSize}px 'VT323', 'Courier New', monospace`;
     ctx.fillStyle = TEXT_COLOR;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
-    ctx.fillText((rec.srNo || '').toUpperCase(), W * 0.212 + dx, H * 0.133 + dy);
-    ctx.fillText((rec.rollNo || '').toUpperCase(), W * 0.808 + dx, H * 0.133 + dy);
+    // Top row spacing matching IMG_20261221_154916_969.jpg
+    ctx.fillText((rec.srNo || '').toUpperCase(), W * 0.238 + dx, H * 0.132 + dy);
+    ctx.fillText((rec.rollNo || '').toUpperCase(), W * 0.818 + dx, H * 0.132 + dy);
 
-    const xVal = W * 0.382 + dx;
+    // Main candidate details aligned squarely after colons
+    const xVal = W * 0.398 + dx;
     ctx.fillText((rec.name || '').toUpperCase(), xVal, H * 0.340 + dy);
     ctx.fillText((rec.father || '').toUpperCase(), xVal, H * 0.422 + dy);
     ctx.fillText((rec.className || '').toUpperCase(), xVal, H * 0.506 + dy);
     ctx.fillText((rec.subject || defaultSubject).toUpperCase(), xVal, H * 0.588 + dy);
     ctx.fillText(session.toUpperCase(), xVal, H * 0.672 + dy);
 
+    // Centre of Examination (both lines uniform size, tight leading)
     ctx.fillText('SOUTH POINT VISUAL & PERFORMING ARTS SCHOOL,', xVal, H * 0.752 + dy);
     ctx.fillText(centreLine2.toUpperCase(), xVal, H * 0.806 + dy);
-
-    document.getElementById('counter').textContent = `Record ${index + 1} of ${records.length}`;
   }
 
-  function prevRecord() {
-    if (index > 0) { index--; render(); }
-  }
-  function nextRecord() {
-    if (index < records.length - 1) { index++; render(); }
-  }
+  function renderA4Page(pageIdx) {
+    const W = a4Canvas.width;
+    const H = a4Canvas.height;
+    const pxPerMm = W / A4_W_MM;
 
-  function downloadCurrent() {
-    if (!baseImg) return alert('Upload your base image first.');
-    const rec = records[index];
-    const safeName = (rec.name || 'student').replace(/[^a-z0-9]/gi, '_');
-    const link = document.createElement('a');
-    link.download = `AdmitCard_${rec.rollNo || index + 1}_${safeName}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  }
+    a4Ctx.fillStyle = '#ffffff';
+    a4Ctx.fillRect(0, 0, W, H);
 
-  async function downloadAll() {
-    if (!baseImg) return alert('Upload your base image first.');
-    for (let i = 0; i < records.length; i++) {
-      index = i;
-      render();
-      await new Promise(r => setTimeout(r, 120));
-      downloadCurrent();
-      await new Promise(r => setTimeout(r, 240));
+    if (!baseImg) {
+      a4Ctx.fillStyle = TEXT_COLOR;
+      a4Ctx.font = 'bold 26px Arial';
+      a4Ctx.textAlign = 'center';
+      a4Ctx.fillText('Upload your base image above to preview 3-up A4 layout.', W / 2, H / 2);
+      return;
+    }
+
+    const start = pageIdx * 3;
+    const group = records.slice(start, start + 3);
+    const off = document.createElement('canvas');
+    off.width = 2244;
+    off.height = 1205;
+
+    const cardW = CARD_W_MM * pxPerMm;
+    const cardH = CARD_H_MM * pxPerMm;
+
+    // 1. Top-left card (rotated -90° so it reads bottom-to-top like your print format)
+    if (group[0]) {
+      drawCardToCanvas(off, group[0]);
+      a4Ctx.save();
+      a4Ctx.translate(2 * pxPerMm + cardH / 2, 2 * pxPerMm + cardW / 2);
+      a4Ctx.rotate(-Math.PI / 2);
+      a4Ctx.drawImage(off, -cardW / 2, -cardH / 2, cardW, cardH);
+      a4Ctx.restore();
+    }
+
+    // 2. Top-right card (rotated -90°)
+    if (group[1]) {
+      drawCardToCanvas(off, group[1]);
+      a4Ctx.save();
+      a4Ctx.translate(106 * pxPerMm + cardH / 2, 2 * pxPerMm + cardW / 2);
+      a4Ctx.rotate(-Math.PI / 2);
+      a4Ctx.drawImage(off, -cardW / 2, -cardH / 2, cardW, cardH);
+      a4Ctx.restore();
+    }
+
+    // 3. Bottom card (horizontal across the lower A4 section)
+    if (group[2]) {
+      drawCardToCanvas(off, group[2]);
+      const bottomX = ((A4_W_MM - CARD_W_MM) / 2) * pxPerMm;
+      const bottomY = 193.5 * pxPerMm;
+      a4Ctx.drawImage(off, bottomX, bottomY, cardW, cardH);
     }
   }
 
+  function renderActiveView() {
+    const totalPages = Math.max(1, Math.ceil(records.length / 3));
+    if (viewMode === 'card') {
+      cardCanvas.classList.remove('hidden');
+      a4Canvas.classList.add('hidden');
+      drawCardToCanvas(cardCanvas, records[currentIndex] || {});
+      document.getElementById('counter').textContent = `Record ${currentIndex + 1} of ${records.length}`;
+    } else {
+      cardCanvas.classList.add('hidden');
+      a4Canvas.classList.remove('hidden');
+      renderA4Page(currentPage);
+      document.getElementById('counter').textContent = `A4 Page ${currentPage + 1} of ${totalPages} (${records.length} cards total)`;
+    }
+  }
+
+  function setView(mode) {
+    viewMode = mode;
+    renderActiveView();
+  }
+
+  function prevItem() {
+    if (viewMode === 'card') {
+      if (currentIndex > 0) { currentIndex--; renderActiveView(); }
+    } else {
+      if (currentPage > 0) { currentPage--; renderActiveView(); }
+    }
+  }
+
+  function nextItem() {
+    if (viewMode === 'card') {
+      if (currentIndex < records.length - 1) { currentIndex++; renderActiveView(); }
+    } else {
+      const totalPages = Math.ceil(records.length / 3);
+      if (currentPage < totalPages - 1) { currentPage++; renderActiveView(); }
+    }
+  }
+
+  function downloadCurrentPNG() {
+    if (!baseImg) return alert('Upload your base image first.');
+    const rec = records[currentIndex];
+    drawCardToCanvas(cardCanvas, rec);
+    const safeName = (rec.name || 'student').replace(/[^a-z0-9]/gi, '_');
+    const a = document.createElement('a');
+    a.download = `AdmitCard_${rec.rollNo || currentIndex + 1}_${safeName}.png`;
+    a.href = cardCanvas.toDataURL('image/png');
+    a.click();
+  }
+
+  async function downloadAllPNGs() {
+    if (!baseImg) return alert('Upload your base image first.');
+    for (let i = 0; i < records.length; i++) {
+      currentIndex = i;
+      drawCardToCanvas(cardCanvas, records[i]);
+      await new Promise(r => setTimeout(r, 100));
+      downloadCurrentPNG();
+      await new Promise(r => setTimeout(r, 220));
+    }
+  }
+
+  // Direct A4 PDF download (NO print dialog) — exactly 3 cards per A4 page
+  async function downloadA4PDF() {
+    if (!baseImg) return alert('Upload your base image first.');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    const off = document.createElement('canvas');
+    off.width = 2244;
+    off.height = 1205;
+
+    const totalPages = Math.ceil(records.length / 3);
+
+    for (let p = 0; p < totalPages; p++) {
+      if (p > 0) pdf.addPage('a4', 'portrait');
+      const start = p * 3;
+      const group = records.slice(start, start + 3);
+
+      // Card 1: Top-left rotated 90° CCW (102mm wide × 190mm tall)
+      if (group[0]) {
+        drawCardToCanvas(off, group[0]);
+        const rot1 = makeRotatedCanvas(off, -90);
+        pdf.addImage(rot1.toDataURL('image/png'), 'PNG', 2, 2, CARD_H_MM, CARD_W_MM);
+      }
+
+      // Card 2: Top-right rotated 90° CCW (102mm wide × 190mm tall)
+      if (group[1]) {
+        drawCardToCanvas(off, group[1]);
+        const rot2 = makeRotatedCanvas(off, -90);
+        pdf.addImage(rot2.toDataURL('image/png'), 'PNG', 106, 2, CARD_H_MM, CARD_W_MM);
+      }
+
+      // Card 3: Bottom horizontal (190mm wide × 102mm tall)
+      if (group[2]) {
+        drawCardToCanvas(off, group[2]);
+        const bottomX = (A4_W_MM - CARD_W_MM) / 2;
+        pdf.addImage(off.toDataURL('image/png'), 'PNG', bottomX, 193.5, CARD_W_MM, CARD_H_MM);
+      }
+    }
+
+    const session = document.getElementById('sessionSelect').value.trim();
+    pdf.save(`Admit_Cards_A4_3up_${session}_${records.length}_students.pdf`);
+  }
+
+  function makeRotatedCanvas(srcCanvas, deg) {
+    const rad = (deg * Math.PI) / 180;
+    const out = document.createElement('canvas');
+    if (Math.abs(deg) === 90 || Math.abs(deg) === 270) {
+      out.width = srcCanvas.height;
+      out.height = srcCanvas.width;
+    } else {
+      out.width = srcCanvas.width;
+      out.height = srcCanvas.height;
+    }
+    const octx = out.getContext('2d');
+    octx.translate(out.width / 2, out.height / 2);
+    octx.rotate(rad);
+    octx.drawImage(srcCanvas, -srcCanvas.width / 2, -srcCanvas.height / 2);
+    return out;
+  }
+
   ['sessionSelect', 'defaultSubject', 'centreLine2', 'fontSize', 'offsetX', 'offsetY'].forEach(id => {
-    document.getElementById(id).addEventListener('input', render);
-    document.getElementById(id).addEventListener('change', render);
+    document.getElementById(id).addEventListener('input', renderActiveView);
+    document.getElementById(id).addEventListener('change', renderActiveView);
   });
 </script>
 </body>

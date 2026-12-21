@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admit Card Generator — Final (19 cm × 10.2 cm)</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 20px;
+      color: #303840;
+    }
+    .panel {
+      max-width: 1040px;
+      margin: 0 auto 18px;
+      background: #ffffff;
+      padding: 18px 22px;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge.ready {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    textarea, select, input[type="text"], input[type="number"], input[type="file"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: #303840;
+    }
+    textarea {
+      height: 118px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #2563eb;
+    }
+    button:hover { background: #1d4ed8; }
+    button.green { background: #059669; }
+    button.green:hover { background: #047857; }
+    button.gray { background: #475569; }
+    button.gray:hover { background: #334155; }
+    .nav-bar {
+      max-width: 1040px;
+      margin: 0 auto 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 28px;
+    }
+    canvas {
+      width: 19cm;
+      height: 10.2cm;
+      max-width: 100%;
+      background: #ffffff;
+      box-shadow: 0 6px 22px rgba(0,0,0,0.16);
+    }
+    .hint {
+      font-size: 12px;
+      color: #303840;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>
+    Admit Card Generator (19 cm × 10.2 cm)
+    <span id="baseStatus" class="badge">Upload base image</span>
+  </h1>
+
+  <div style="margin-bottom: 14px;">
+    <label for="baseUpload">1. Upload Base Admit Card Image (PNG / JPG)</label>
+    <input type="file" id="baseUpload" accept="image/*" />
+    <div class="hint">Saved in this browser session so your template stays ready while you export.</div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label for="excelInput">2. Paste Excel Data (Sr. No. | Roll No. | Student Name | Father's Name | Class | Subject [optional])</label>
+      <textarea id="excelInput">19592	109212	ARNAB KANRAR	ARUP KANRAR	Prarambhik-1 (P-I)	</textarea>
+    </div>
+
+    <div>
+      <label for="sessionSelect">3. Session</label>
+      <select id="sessionSelect">
+        <option value="2025-26">2025-26</option>
+        <option value="2026-27" selected>2026-27</option>
+        <option value="2027-28">2027-28</option>
+        <option value="2028-29">2028-29</option>
+      </select>
+
+      <div class="row-2">
+        <div>
+          <label for="defaultSubject">Default Subject</label>
+          <input type="text" id="defaultSubject" value="FINE ARTS (PAINTING)" />
+        </div>
+        <div>
+          <label for="centreLine2">Centre Line 2</label>
+          <input type="text" id="centreLine2" value="GUWAHATI (5300)" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="fontSize">Font Size (px)</label>
+          <input type="number" id="fontSize" value="50" min="28" max="80" />
+        </div>
+        <div>
+          <label for="offsetX">X Nudge (px)</label>
+          <input type="number" id="offsetX" value="0" min="-150" max="150" />
+        </div>
+        <div>
+          <label for="offsetY">Y Nudge (px)</label>
+          <input type="number" id="offsetY" value="0" min="-150" max="150" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="parseExcel()">Load Data</button>
+    <button class="green" onclick="downloadCurrent()">Download Current PNG</button>
+    <button class="gray" onclick="downloadAll()">Download All PNGs</button>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <span id="counter">Record 1 of 1</span>
+  <div>
+    <button class="gray" onclick="prevRecord()">◀ Previous</button>
+    <button class="gray" onclick="nextRecord()">Next ▶</button>
+  </div>
+</div>
+
+<div class="canvas-wrap">
+  <canvas id="cardCanvas" width="2244" height="1205"></canvas>
+</div>
+
+<script>
+  const STORAGE_KEY = 'admit_card_manual_base_v1';
+  const TEXT_COLOR = '#303840';
+  const canvas = document.getElementById('cardCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let baseImg = null;
+  let records = [];
+  let index = 0;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) loadBaseImage(saved);
+    parseExcel();
+  });
+
+  document.getElementById('baseUpload').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result;
+      try { localStorage.setItem(STORAGE_KEY, dataUrl); } catch (_) {}
+      loadBaseImage(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function loadBaseImage(dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      baseImg = img;
+      const badge = document.getElementById('baseStatus');
+      badge.textContent = 'Base Image Ready';
+      badge.classList.add('ready');
+      render();
+    };
+    img.src = dataUrl;
+  }
+
+  function parseExcel() {
+    const raw = document.getElementById('excelInput').value.trim();
+    const lines = raw.split(/\r?\n/).filter(Boolean);
+    records = [];
+
+    for (const line of lines) {
+      const cols = line.split('\t').map(s => s.trim());
+      if (!cols.length) continue;
+      if (/^(sr\.?\s*no|column\s*1|ex\.?\s*sr)/i.test(cols[0])) continue;
+      records.push({
+        srNo: cols[0] || '',
+        rollNo: cols[1] || '',
+        name: cols[2] || '',
+        father: cols[3] || '',
+        className: cols[4] || '',
+        subject: cols[5] || ''
+      });
+    }
+
+    if (!records.length) {
+      records.push({
+        srNo: '19592',
+        rollNo: '109212',
+        name: 'ARNAB KANRAR',
+        father: 'ARUP KANRAR',
+        className: 'Prarambhik-1 (P-I)',
+        subject: ''
+      });
+    }
+
+    index = 0;
+    render();
+  }
+
+  function render() {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    if (!baseImg) {
+      ctx.fillStyle = TEXT_COLOR;
+      ctx.font = 'bold 34px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('Upload your admit card base image above to preview and export.', W / 2, H / 2);
+      return;
+    }
+
+    ctx.drawImage(baseImg, 0, 0, W, H);
+
+    const rec = records[index];
+    const session = document.getElementById('sessionSelect').value.trim();
+    const defaultSubject = document.getElementById('defaultSubject').value.trim();
+    const centreLine2 = document.getElementById('centreLine2').value.trim();
+    const fontSize = Number(document.getElementById('fontSize').value) || 50;
+    const dx = Number(document.getElementById('offsetX').value) || 0;
+    const dy = Number(document.getElementById('offsetY').value) || 0;
+
+    ctx.font = `${fontSize}px 'VT323', 'Courier New', monospace`;
+    ctx.fillStyle = TEXT_COLOR;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillText((rec.srNo || '').toUpperCase(), W * 0.212 + dx, H * 0.133 + dy);
+    ctx.fillText((rec.rollNo || '').toUpperCase(), W * 0.808 + dx, H * 0.133 + dy);
+
+    const xVal = W * 0.382 + dx;
+    ctx.fillText((rec.name || '').toUpperCase(), xVal, H * 0.340 + dy);
+    ctx.fillText((rec.father || '').toUpperCase(), xVal, H * 0.422 + dy);
+    ctx.fillText((rec.className || '').toUpperCase(), xVal, H * 0.506 + dy);
+    ctx.fillText((rec.subject || defaultSubject).toUpperCase(), xVal, H * 0.588 + dy);
+    ctx.fillText(session.toUpperCase(), xVal, H * 0.672 + dy);
+
+    ctx.fillText('SOUTH POINT VISUAL & PERFORMING ARTS SCHOOL,', xVal, H * 0.752 + dy);
+    ctx.fillText(centreLine2.toUpperCase(), xVal, H * 0.806 + dy);
+
+    document.getElementById('counter').textContent = `Record ${index + 1} of ${records.length}`;
+  }
+
+  function prevRecord() {
+    if (index > 0) { index--; render(); }
+  }
+  function nextRecord() {
+    if (index < records.length - 1) { index++; render(); }
+  }
+
+  function downloadCurrent() {
+    if (!baseImg) return alert('Upload your base image first.');
+    const rec = records[index];
+    const safeName = (rec.name || 'student').replace(/[^a-z0-9]/gi, '_');
+    const link = document.createElement('a');
+    link.download = `AdmitCard_${rec.rollNo || index + 1}_${safeName}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  async function downloadAll() {
+    if (!baseImg) return alert('Upload your base image first.');
+    for (let i = 0; i < records.length; i++) {
+      index = i;
+      render();
+      await new Promise(r => setTimeout(r, 120));
+      downloadCurrent();
+      await new Promise(r => setTimeout(r, 240));
+    }
+  }
+
+  ['sessionSelect', 'defaultSubject', 'centreLine2', 'fontSize', 'offsetX', 'offsetY'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+    document.getElementById(id).addEventListener('change', render);
+  });
+</script>
+</body>
+</html>

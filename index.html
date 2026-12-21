@@ -193,11 +193,11 @@
       <div class="row-3">
         <div>
           <label for="fontSize">Font Size (px)</label>
-          <input type="number" id="fontSize" value="50" min="28" max="80" />
+          <input type="number" id="fontSize" value="60" min="28" max="80" />
         </div>
         <div>
           <label for="offsetX">X Nudge (px)</label>
-          <input type="number" id="offsetX" value="0" min="-150" max="150" />
+          <input type="number" id="offsetX" value="23" min="-150" max="150" />
         </div>
         <div>
           <label for="offsetY">Y Nudge (px)</label>
@@ -343,7 +343,7 @@
     const session = document.getElementById('sessionSelect').value.trim();
     const defaultSubject = document.getElementById('defaultSubject').value.trim();
     const centreLine2 = document.getElementById('centreLine2').value.trim();
-    const fontSize = Number(document.getElementById('fontSize').value) || 50;
+    const fontSize = Number(document.getElementById('fontSize').value) || 60;
     const dx = Number(document.getElementById('offsetX').value) || 0;
     const dy = Number(document.getElementById('offsetY').value) || 0;
 
@@ -395,7 +395,7 @@
     const cardW = CARD_W_MM * pxPerMm;
     const cardH = CARD_H_MM * pxPerMm;
 
-    // 1. Top-left card (rotated -90° so it reads bottom-to-top like your print format)
+    // 1. Top-left card (rotated -90° so it reads bottom-to-top)
     if (group[0]) {
       drawCardToCanvas(off, group[0]);
       a4Ctx.save();

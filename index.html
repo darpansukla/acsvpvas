@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admit Card Generator — 3 per A4 PDF Export (19 cm × 10.2 cm)</title>
+  <title>Admit Card Generator — Final (#A1A3A2 · 3 per A4 PDF)</title>
   <!-- jsPDF for direct A4 PDF download (no print dialog) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
@@ -151,7 +151,7 @@
 
 <div class="panel">
   <h1>
-    Admit Card Generator — 3 Cards per A4 PDF
+    Admit Card Generator — 3 Cards per A4 PDF (#A1A3A2)
     <span id="baseStatus" class="badge">Upload base image</span>
   </h1>
 
@@ -235,8 +235,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'admit_card_manual_base_v2';
-  const TEXT_COLOR = '#303840';
+  const STORAGE_KEY = 'admit_card_manual_base_v3';
+  const TEXT_COLOR = '#A1A3A2';
 
   const cardCanvas = document.getElementById('cardCanvas');
   const cardCtx = cardCanvas.getContext('2d');
@@ -347,13 +347,13 @@
     const dx = Number(document.getElementById('offsetX').value) || 0;
     const dy = Number(document.getElementById('offsetY').value) || 0;
 
-    // Uniform font size & exact #303840 colour
+    // Uniform font size & exact #A1A3A2 colour
     ctx.font = `${fontSize}px 'VT323', 'Courier New', monospace`;
     ctx.fillStyle = TEXT_COLOR;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
-    // Top row spacing matching IMG_20261221_154916_969.jpg
+    // Top row spacing
     ctx.fillText((rec.srNo || '').toUpperCase(), W * 0.238 + dx, H * 0.132 + dy);
     ctx.fillText((rec.rollNo || '').toUpperCase(), W * 0.818 + dx, H * 0.132 + dy);
 
